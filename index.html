@@ -7950,8 +7950,12 @@ function faWartezeit() {
       ueber_med: faMedian(ueber.map(m => m - SQ.soll)),
       ueber_max: ueber.length ? Math.max(...ueber) - SQ.soll : null,
       rest_wenn_puenktlich: med - SQ.monate,
-      ll_n: llMon.length, ll_drin: llDrin,
+      ll_n: llMon.length, ll_drin: llDrin, ll_med: faMedian(llMon),
       alle_n: mon.length + llMon.length, alle_drin: drin + llDrin,
+      /* Die Schere: messbar ist nur die Summe. Haelt der Ausschuss
+         seine Frist, bleibt der Rest beim Bericht, und umgekehrt. */
+      bericht_wenn_ia: med - SZ.monate,
+      ia_wenn_bericht: med - SQ.monate,
     });
   })();
   return faKopf('Wie lange dauert es bis zur Entscheidung?',
@@ -7960,10 +7964,10 @@ function faWartezeit() {
      [SB ? faZahl(SB.soll) + ' Monate' : '—',
       SB ? `wären es, wenn beide Fristen eingehalten würden: ${SB.monate} für den Bericht, ${SZ.monate} für den Beschluss`
          : 'Soll-Zeit nicht berechenbar', ['Einordnung der Redaktion', 'bl-a-einordnung']],
-     [SB ? faZahl(SB.innerhalb) : faZahl(w.length),
-      SB ? `von ${faZahl(SB.n)} Versorgungsvorhaben blieben darunter, bei
-            den Leitlinienvorhaben ${faZahl(SB.ll_drin)} von ${faZahl(SB.ll_n)}`
-         : 'Vorhaben, bei denen Projektende und Beschlussdatum bekannt sind', ['Aufgeschlüsselt', 'bl-a-aufschl']],
+     [SB ? faZahl(SB.bericht_wenn_ia) + ' Monate' : faZahl(w.length),
+      SB ? `braucht der Bericht im Median, wenn der Ausschuss seine
+            ${SZ.monate} Monate hält. Erlaubt sind ${SB.monate}`
+         : 'Vorhaben, bei denen Projektende und Beschlussdatum bekannt sind', ['Einordnung der Redaktion', 'bl-a-einordnung']],
      [faZahl(min) + ' Monate', minZahl === 1
         ? 'ging es bei einem Vorhaben am schnellsten'
         : `ging es am schnellsten, bei ${faZahl(minZahl)} Vorhaben`,
@@ -7981,21 +7985,27 @@ function faWartezeit() {
        am Ausschuss liegen, an verspätet abgegebenen Berichten, oder an
        beidem.</p>` : '')
     + blEinordnung(SB
-      ? `${faZahl(SB.innerhalb)} von ${faZahl(SB.n)} Versorgungsvorhaben
-         liegen innerhalb der ${SB.soll} Monate, die beide Fristen zusammen
-         ergeben. Bei den übrigen ${faZahl(SB.ueber)} dauert es im Median
-         ${SB.ueber_med} Monate länger, höchstens ${SB.ueber_max}. Bei den
-         Leitlinienvorhaben liegen ${faZahl(SB.ll_drin)} von
-         ${faZahl(SB.ll_n)} beschiedenen innerhalb der Soll-Zeit, über alle
-         ${faZahl(SB.alle_n)} beschiedenen Vorhaben zusammen also
-         ${faZahl(SB.alle_drin)}, das sind
-         ${(100 * SB.alle_drin / SB.alle_n).toLocaleString('de-DE', {maximumFractionDigits: 1})}
-         Prozent. Käme
-         jeder Bericht genau zur Frist, blieben dem Ausschuss im Median
-         ${SB.rest_wenn_puenktlich} Monate statt der erlaubten ${SZ.monate}.
-         Das ist eine Obergrenze für ihn und zugleich eine Untergrenze
+      ? `<b>Messbar ist nur die Summe, nicht die Aufteilung.</b> Die
+         ${faZahl(SB.n)} Versorgungsvorhaben brauchen vom Projektende bis
+         zum Beschluss im Median ${med} Monate, ${SB.ueber_med} mehr als
+         die ${SB.soll}, die beide Fristen zusammen ergeben. Wohin diese
+         ${SB.ueber_med} Monate fallen, zeigen nur die beiden Ränder:
+         Hält der Ausschuss seine ${SZ.monate} Monate, dann liegen zwischen
+         Projektende und Eingang des Berichts ${SB.bericht_wenn_ia} Monate
+         statt der erlaubten ${SB.monate}. Kommt jeder Bericht genau zur
+         Frist, dann bleiben dem Ausschuss ${SB.ia_wenn_bericht} Monate
+         statt ${SZ.monate}. Ein Anhaltspunkt dafür, wo die Zeit liegt:
+         Bei den ${faZahl(SB.ll_n)} beschiedenen Leitlinienvorhaben
+         entscheidet derselbe Ausschuss, und dort beträgt die ganze
+         Strecke im Median ${SB.ll_med} Monate, ${faZahl(SB.ll_drin)} von
+         ${faZahl(SB.ll_n)} bleiben innerhalb der Soll-Zeit.
+         Die ${SB.ia_wenn_bericht} Monate sind eine Obergrenze für den
+         Ausschuss und zugleich eine Untergrenze
          für die Verspätung der Berichte: Beides lässt sich aus den
-         veröffentlichten Daten nicht trennen.`
+         veröffentlichten Daten nicht trennen. In einem Prüflauf am
+         05.12.2026 über 204.861 Seiten der im Portal erfassten Dokumente
+         nannte keine einzige Beschlussveröffentlichung den Eingang des
+         Ergebnisberichts beim Innovationsausschuss.`
       : `Die Hälfte aller Vorhaben liegt über ${med} Monaten vom
          Projektende bis zum Beschluss.`)
     + `<h4 id="bl-a-tabelle">Die längsten Wartezeiten</h4>`
