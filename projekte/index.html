@@ -8143,6 +8143,9 @@ function faWartezeit() {
   const med = faMedian(w.map(x => x.m));
   const lang = w.filter(x => x.m >= 24).length;
   const max = Math.max(...w.map(x => x.m));
+  /* Der kleinste Zeitrahmen, und wie viele Vorhaben ihn erreichen. */
+  const min = Math.min(...w.map(x => x.m));
+  const minZahl = w.filter(x => x.m === min).length;
   const sortiert = w.slice().sort((a, b) => b.m - a.m);
   /* Die Aufschlüsselung (Marianns Canvas 2, Tafel „Antwort“): dieselbe
      Wartezeit nach Beschlussjahr, Förderbereich, Ergebnis und Größe. */
@@ -8169,7 +8172,35 @@ function faWartezeit() {
     }).join('');
   }).join('');
   const SZ = (UM.dauer && UM.dauer.frist) || {};
-  const SB = SZ.bericht || null;
+  const SQ = SZ.bericht || null;
+  /* Fundstellen und Fristen kommen aus dem Fristblock, die Zahlen aber
+     aus der Menge dieser Seite. Sonst staende oben die Grundmenge mit
+     Leitlinienvorhaben und unten die ohne. Die Leitlinienvorhaben
+     werden getrennt ausgewiesen. */
+  const faMon = p => {
+    const e = /^(\d{4})-(\d{2})$/.exec(p.bis || '');
+    const b = /^(\d{4})-(\d{2})/.exec(p.bd || '');
+    return e && b ? (+b[1] - +e[1]) * 12 + (+b[2] - +e[2]) : null;
+  };
+  const llMon = P.filter(p => p.vf === 'Medizinische Leitlinien'
+      && p.st === 'beendet' && p.te).map(faMon)
+    .filter(m => m !== null && m >= 0);
+  const SB = !SQ ? null : (() => {
+    const mon = w.map(x => x.m);
+    const ueber = mon.filter(m => m > SQ.soll);
+    const drin = mon.length - ueber.length;
+    const llDrin = llMon.filter(m => m <= SQ.soll).length;
+    return Object.assign({}, SQ, {
+      n: mon.length, innerhalb: drin,
+      proz: mon.length ? 100 * drin / mon.length : 0,
+      ueber: ueber.length,
+      ueber_med: faMedian(ueber.map(m => m - SQ.soll)),
+      ueber_max: ueber.length ? Math.max(...ueber) - SQ.soll : null,
+      rest_wenn_puenktlich: med - SQ.monate,
+      ll_n: llMon.length, ll_drin: llDrin,
+      alle_n: mon.length + llMon.length, alle_drin: drin + llDrin,
+    });
+  })();
   return faKopf('Wie lange dauert es bis zur Entscheidung?',
     'Vom Ende eines Vorhabens bis zum Beschluss des Innovationsausschusses. Die Strecke umfasst zwei Fristen, nicht eine.',
     [[faZahl(med) + ' Monate', 'vom Projektende bis zum Beschluss im Median, beide Fristen zusammen', ['Einordnung der Redaktion', 'bl-a-einordnung']],
@@ -8177,9 +8208,13 @@ function faWartezeit() {
       SB ? `wären es, wenn beide Fristen eingehalten würden: ${SB.monate} für den Bericht, ${SZ.monate} für den Beschluss`
          : 'Soll-Zeit nicht berechenbar', ['Einordnung der Redaktion', 'bl-a-einordnung']],
      [SB ? faZahl(SB.innerhalb) : faZahl(w.length),
-      SB ? `von ${faZahl(SB.n)} Vorhaben blieben darunter, das sind ${SB.proz.toLocaleString('de-DE', {maximumFractionDigits: 1})} Prozent`
+      SB ? `von ${faZahl(SB.n)} Versorgungsvorhaben blieben darunter, bei
+            den Leitlinienvorhaben ${faZahl(SB.ll_drin)} von ${faZahl(SB.ll_n)}`
          : 'Vorhaben, bei denen Projektende und Beschlussdatum bekannt sind', ['Aufgeschlüsselt', 'bl-a-aufschl']],
-     [faZahl(max) + ' Monate', 'dauerte es bei einem Vorhaben am längsten', ['Die längsten Wartezeiten', 'bl-a-tabelle']]])
+     [faZahl(min) + ' Monate', minZahl === 1
+        ? 'ging es bei einem Vorhaben am schnellsten'
+        : `ging es am schnellsten, bei ${faZahl(minZahl)} Vorhaben`,
+      ['Aufgeschlüsselt', 'bl-a-aufschl']]])
     + (SB ? `<p class="hinweis" style="margin:10px 0 0">Die Strecke gehört
        nicht einer Stelle allein. Nach Abschluss des Projekts hat das Vorhaben
        <b>${SB.monate} Monate</b>, um Verwendungsnachweis und Schlussbericht
@@ -8193,11 +8228,16 @@ function faWartezeit() {
        am Ausschuss liegen, an verspätet abgegebenen Berichten, oder an
        beidem.</p>` : '')
     + blEinordnung(SB
-      ? `${faZahl(SB.innerhalb)} von ${faZahl(SB.n)} Vorhaben, also
-         ${SB.proz.toLocaleString('de-DE', {maximumFractionDigits: 1})} Prozent,
+      ? `${faZahl(SB.innerhalb)} von ${faZahl(SB.n)} Versorgungsvorhaben
          liegen innerhalb der ${SB.soll} Monate, die beide Fristen zusammen
          ergeben. Bei den übrigen ${faZahl(SB.ueber)} dauert es im Median
-         ${SB.ueber_med} Monate länger, höchstens ${SB.ueber_max}. Käme
+         ${SB.ueber_med} Monate länger, höchstens ${SB.ueber_max}. Bei den
+         Leitlinienvorhaben liegen ${faZahl(SB.ll_drin)} von
+         ${faZahl(SB.ll_n)} beschiedenen innerhalb der Soll-Zeit, über alle
+         ${faZahl(SB.alle_n)} beschiedenen Vorhaben zusammen also
+         ${faZahl(SB.alle_drin)}, das sind
+         ${(100 * SB.alle_drin / SB.alle_n).toLocaleString('de-DE', {maximumFractionDigits: 1})}
+         Prozent. Käme
          jeder Bericht genau zur Frist, blieben dem Ausschuss im Median
          ${SB.rest_wenn_puenktlich} Monate statt der erlaubten ${SZ.monate}.
          Das ist eine Obergrenze für ihn und zugleich eine Untergrenze
@@ -8214,7 +8254,10 @@ function faWartezeit() {
        <div class="huelle" style="max-height:none"><table><thead><tr><th></th>
        <th class="zahl">Vorhaben</th><th class="zahl">Median</th><th class="zahl">Spanne</th><th></th></tr></thead>
        <tbody>${aufschl}</tbody></table></div>`
-    + faGrenze(`Gezählt ist der Abstand zwischen dem im Portal
+    + faGrenze(`Gezählt sind ${faZahl(w.length)} Versorgungsvorhaben.
+       Die ${faZahl(SB ? SB.ll_n : 0)} beschiedenen Leitlinienvorhaben
+       stehen nur in der Einordnung, nicht in den Tabellen dieser Seite.
+       Gezählt ist der Abstand zwischen dem im Portal
        hinterlegten Projektende und dem Datum des Beschlusses. Bei
        Vorhaben mit Verlängerung kann das tatsächliche Ende später
        liegen. Die Auswertung <a href="#zahlen" data-reiter="t-zahlen">Förderung</a>
