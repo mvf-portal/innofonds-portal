@@ -269,8 +269,23 @@ summary { cursor: pointer; color: var(--text-secondary); font-size: 14px; }
              margin: 14px 0 0; font-size: 13px;
              color: var(--text-secondary); }
   .legende span { display: flex; align-items: center; gap: 7px; }
+  /* Die Legende ist ein Filter. Sie sieht aus wie vorher, bis die Maus
+     darauf steht, damit das Bild ruhig bleibt. */
+  button.legknopf { display: flex; align-items: center; gap: 7px;
+                    font: inherit; color: inherit; cursor: pointer;
+                    background: none; border: 1px solid transparent;
+                    border-radius: 6px; padding: 2px 7px; }
+  button.legknopf:hover { border-color: var(--rand);
+                          color: var(--text-primary); }
+  button.legknopf:focus-visible { outline: 2px solid var(--ton-last);
+                                  outline-offset: 1px; }
+  button.legknopf[aria-pressed="true"] { border-color: var(--text-primary);
+                                         color: var(--text-primary);
+                                         font-weight: 600; }
   .punkt { width: 13px; height: 13px; border-radius: 50%;
            display: inline-block; }
+  .legendenhinweis { margin: 7px 0 0; font-size: 12.5px;
+                     color: var(--muted); }
   table { border-collapse: collapse; width: 100%; font-size: 13.5px;
           margin-top: 10px; }
   caption { text-align: left; color: var(--muted); font-size: 13px;
@@ -918,7 +933,7 @@ Stand der Kodierung: 18.11.2026.</p>
 <h2 class="lk-titel">Die Projektwolke</h2>
 <p class="stand">861 Vorhaben des Innovationsfonds in einem Raum aus ihren Merkmalen. Zum Drehen ziehen. Gerechnet am 18.12.2026.</p>
 <p>Jede Kugel ist eine Gruppe von Vorhaben, die in allen Merkmalen &uuml;bereinstimmen, und ihre Farbe sagt, worauf die Vorhaben wirken sollen. Je gr&ouml;&szlig;er sie ist, desto mehr Vorhaben liegen dort. Die kleinen Punkte sind die Merkmale selbst. Ein Vorhaben liegt dort, wo seine Merkmale liegen, und ein Merkmal dort, wo seine Vorhaben liegen.</p>
-<p>Alles im Bild ist anklickbar: eine Kugel zeigt ihre Vorhaben, ein Merkmal seine, und eine Farbe unter dem Bild l&auml;sst nur diese eine Wolke stehen. Was die Karte sonst noch kann, steht in der &Uuml;bersicht <a href="#tun">Was Sie mit der Karte tun k&ouml;nnen</a> gleich unter dem W&uuml;rfel.</p>
+<p>Alles im Bild ist anklickbar: eine Kugel zeigt ihre Vorhaben, ein Merkmal seine, und ein Klick auf eine Farbe in der Legende unter dem Bild hebt nur diese Gruppe hervor, w&auml;hrend alle anderen zur&uuml;cktreten. Was die Karte sonst noch kann, steht in der &Uuml;bersicht <a href="#tun">Was Sie mit der Karte tun k&ouml;nnen</a> gleich unter dem W&uuml;rfel.</p>
 <div class="buehne">
 <svg id="raum" viewBox="0 0 1000 660" role="img" aria-label="Drehbare Wolke aus 861 Vorhaben und 34 Merkmalen. Alle Werte stehen in den Tabellen darunter."></svg>
 <div class="bedien lagen"><span class="lagentitel">Zeigt:</span><button id="l-alle" class="lage" type="button" aria-pressed="true">Alle 861 Vorhaben</button><button id="l-prozess" class="lage" type="button" aria-pressed="false">Nur Prozess und Struktur (486)</button><button id="l-feld" class="lage" type="button" aria-pressed="false">Nur mit Krankheitsbild (183)</button></div>
@@ -926,6 +941,7 @@ Stand der Kodierung: 18.11.2026.</p>
 <div class="auswahl"><div class="auswahlkopf"><b>Mehrere Merkmale zugleich</b><span class="auswahlzahl" id="auswahlzahl"></span><button id="engweg" type="button">Auswahl aufheben</button></div><div class="engspalten" id="engspalten"></div><p class="engregel">Innerhalb eines Merkmals gilt <i>oder</i>, zwischen den Merkmalen <i>und</i>. Demenz und Diabetes angekreuzt hei&szlig;t also: Vorhaben zu einem der beiden Felder. Kommt <i>Wirkung auf Gesundheit</i> dazu, m&uuml;ssen die Vorhaben zus&auml;tzlich darauf zielen. Dieselbe Regel gilt in der <a href="/projekte/">Projekt&shy;datenbank</a>. Nicht passende Kugeln verschwinden nicht, sie treten zur&uuml;ck, damit die Form der ganzen Wolke sichtbar bleibt. Die Krankheitsgruppen lassen sich &uuml;ber &#8222;unterteilen&#8220; in ihre einzelnen Felder aufklappen.</p><div class="ladleiste"><span style="font-size:13px">Die Auswahl mitnehmen:</span><button id="lad-bild" type="button">Bild (PNG)</button><button id="lad-word" type="button">Word</button><button id="lad-excel" type="button">Excel</button><span style="font-size:12.5px;color:var(--text-secondary)">Alle drei liefern genau das, was gerade ausgew&auml;hlt ist, nicht den ganzen Bestand. Die Einschr&auml;nkung steht in der Datei.</span></div></div>
 <div class="bedien" id="faerbung"><span class="lagentitel">Einf&auml;rben nach:</span><button type="button" data-f="kr" aria-pressed="false">Krankheitsfeld (21,3 % belegt)</button><button type="button" data-f="wz" aria-pressed="true">Wirkung auf (99,9 % belegt)</button><button type="button" data-f="st" aria-pressed="false">Mengenwirkung (99,8 % belegt)</button></div>
 <div class="legende" id="faerblegende"></div>
+<p class="legendenhinweis">Die Farben sind Schalter. Eine anklicken hebt nur diese Gruppe hervor, noch einmal klicken zeigt wieder alle. Die anderen Kugeln verschwinden dabei nicht, sie treten zur&uuml;ck, damit die Form der ganzen Wolke sichtbar bleibt.</p>
 <div class="merk"><p><b>Was die Farbe einer Kugel bedeutet.</b> Eine Kugel bekommt die Farbe des Merkmals, nach dem gerade eingef&auml;rbt wird, und zwar nach dieser Regel: Ist das Merkmal in der Auswahl eingeschr&auml;nkt, f&auml;rbt die erste angekreuzte Auspr&auml;gung, die auf die Kugel zutrifft. Sonst f&auml;rbt die Auspr&auml;gung, die sie tr&auml;gt. Tr&auml;gt sie mehrere, etwa zwei Krankheitsfelder aus verschiedenen Gruppen, steht sie in einem eigenen dunklen Ton <i>mehrere Krankheitsfelder</i>, und steht nichts in der Quelle, bleibt sie grau. <b>Vorher bekam eine Kugel mit mehreren Feldern das alphabetisch erste</b>, das sah aus wie eine Aussage und war die Sortierung. Die Zahlen in der Zeile dar&uuml;ber z&auml;hlen nach derselben Regel. <b>Die kleinen Punkte</b> tragen keine dieser Farben, sondern die Farbe ihrer Merkmalsart, und je blasser eine Kugel oder ein Punkt ist, desto weiter hinten steht sie im Raum.</p></div>
 <div class="merk"><p><b>Warum die Farbe nicht immer etwas sagt.</b> Ein Merkmal f&auml;rbt nur dann sinnvoll ein, wenn es bei den meisten Vorhaben &uuml;berhaupt steht. Beim Krankheitsfeld ist das bei 183 von 861 Vorhaben der Fall, also 21,3 Prozent: Die &uuml;brigen Kugeln sind grau, und dieses Grau ist keine Aussage, sondern eine L&uuml;cke. Viele Vorhaben des Innovationsfonds zielen auf einen Ablauf und nicht auf eine bestimmte Krankheit. <i>Wirkung auf</i> steht bei 99,9 Prozent der Vorhaben, <i>Mengenwirkung</i> bei 99,8 Prozent, das <i>Gesundheitsziel</i> bei 45,4 Prozent. Ausgew&auml;hlt werden kann nach allen vier Merkmalen, eingef&auml;rbt nur nach dreien.</p></div>
 <p id="farbsatz-kr" style="margin:14px 0 2px;font-size:13.5px;color:var(--text-secondary)">Die Kugeln sind nach dem Krankheitsfeld eingef&auml;rbt, dem ihre Vorhaben zugeordnet sind. Ein Klick auf eine Farbe l&auml;sst nur diese eine Wolke stehen:</p>
@@ -1078,6 +1094,10 @@ Stand der Kodierung: 18.11.2026.</p>
   // Peter Stegmaier am 17.12.2026 umgestellt hat: Das Merkmal steht bei
   // 99,9 Prozent der Vorhaben, das Krankheitsfeld bei 21,3.
   var faerbung = 'wz';
+  // Die in der Legende angeklickte Gruppe, oder null. Sie blendet
+  // nicht aus, sie laesst zuruecktreten: die Form der Wolke bleibt
+  // sichtbar, sonst weiss niemand, wo die Gruppe im Ganzen liegt.
+  var betont = null;
   var lage = 'alle';
   // Peter Stegmaier am 19.11.2026: „ist es möglich, sich auf eine einzige
   // Wolke zu konzentrieren, und alle anderen auszublenden?" nurGruppe
@@ -1312,13 +1332,19 @@ Stand der Kodierung: 18.11.2026.</p>
         c.setAttribute('cx', s.x.toFixed(1)); c.setAttribute('cy', s.y.toFixed(1));
         c.setAttribute('r', (3.5 + Math.sqrt(p.n) * 2.1).toFixed(1));
         c.setAttribute('class', 'wolke');
-        c.setAttribute('fill', farbeVon(p));
+        var mk = markeFuer(p);
+        c.setAttribute('fill', mk.ton);
         var hin = passt(p);
         var mit = gewaehlt && gewaehlt.mitglieder
                   && gewaehlt.mitglieder.indexOf(W.indexOf(p)) >= 0;
+        // ⚠ Zurueckgetreten heisst auch: nicht mehr anklickbar und ohne
+        // Etikett. Eine Kugel bei 0,08 trifft man nur zufaellig, und ein
+        // Name an einer Kugel, die man kaum sieht, zeigt auf nichts.
+        var weg = betont && mk.name !== betont;
         var op = '0.45';
         if (gewaehlt === p) op = '0.9';
         else if (gewaehlt && gewaehlt.mitglieder) op = mit ? '0.9' : '0.10';
+        else if (betont) op = weg ? '0.08' : '0.9';
         // Im Fokusmodus wird nicht verblasst, sondern weggelassen. Peter
         // Stegmaier am 18.11.2026: ein Feld „genauer untersuchen".
         if (nurDieses && gewaehlt && gewaehlt.mitglieder && !mit
@@ -1330,7 +1356,7 @@ Stand der Kodierung: 18.11.2026.</p>
         c.setAttribute('fill-opacity', op);
         if (gewaehlt === p) c.setAttribute('class', 'wolke gewaehlt');
         c.style.cursor = 'pointer';
-        if (hin) treffer.push({x: s.x, y: s.y,
+        if (hin && !weg) treffer.push({x: s.x, y: s.y,
                       r: parseFloat(c.getAttribute('r')) + 3,
                       art: 'w', d: p});
         var t1 = document.createElementNS(NS, 'title');
@@ -1341,7 +1367,7 @@ Stand der Kodierung: 18.11.2026.</p>
         // unleserlich, und ein Name, den man nicht lesen kann, ist
         // schlechter als keiner. Die größten Gruppen zuerst, weil die
         // Liste nach Größe sortiert ist.
-        if (hin && p.etikett && etiketten < 20) {
+        if (hin && !weg && p.etikett && etiketten < 20) {
           var br = (p.etikett.length + 3) * 6.4 + 10;
           var ex = s.x + parseFloat(c.getAttribute('r')) + 5;
           if (platzDa(ex + br / 2, s.y, br)) {
@@ -1625,6 +1651,10 @@ Stand der Kodierung: 18.11.2026.</p>
     // geht mit. Sonst steht hinterher ein Knopf gedrueckt da, von dem
     // der Nutzer glaubt, er habe ihn eben geloest.
     nurGruppe = null;
+    // Und die betonte Farbe ebenso, aus demselben Grund. Ueber
+    // betonen(), damit der Legendenknopf mitgeht: am 18.12.2026 blieb
+    // er hier gedrueckt stehen, waehrend das Bild schon alles zeigte.
+    betonen(null);
     Array.prototype.forEach.call(
       document.querySelectorAll('button.fgruppe'), function (x) {
         x.setAttribute('aria-pressed', 'false');
@@ -1902,6 +1932,35 @@ Stand der Kodierung: 18.11.2026.</p>
   // Die Legende zaehlt mit derselben Funktion, die faerbt. Haette sie
   // eine eigene Rechnung, koennten Bild und Legende auseinanderlaufen,
   // ohne dass es jemand merkt.
+  // Zieht nur den Stand der vorhandenen Legendenknoepfe nach, ohne sie
+  // neu zu bauen. Siehe den Vermerk im Klickhorcher.
+  // ⚠ `betont` wird NUR hierueber gesetzt, nie direkt. Sonst zeigt
+  // das Bild das eine und der Legendenknopf das andere. Genau das ist
+  // am 18.12.2026 beim Zuruecksetzen passiert.
+  function betonen(k) {
+    betont = k;
+    legendeStand();
+  }
+
+  function legendeStand() {
+    var L = document.getElementById('faerblegende');
+    if (!L) return;
+    Array.prototype.forEach.call(L.querySelectorAll('button.legknopf'),
+      function (b) {
+        var k = b.getAttribute('data-k');
+        var an = k === betont;
+        b.setAttribute('aria-pressed', an ? 'true' : 'false');
+        // ⚠ Der Name der Gruppe MUSS hier stehen. Am 18.12.2026 hiessen
+        // im Barrierefreiheitsbaum alle vier Knoepfe „Nur diese Gruppe
+        // zeigen": der title verdraengte dort den Knopftext, und ein
+        // Screenreader las viermal denselben Satz, ohne zu sagen,
+        // welche Gruppe gemeint ist.
+        b.setAttribute('title', an ? ('Wieder alle Gruppen zeigen, nicht '
+                                      + 'nur ' + k)
+                                   : ('Nur ' + k + ' zeigen'));
+      });
+  }
+
   function legendeZeigen() {
     var L = document.getElementById('faerblegende');
     if (!L) return;
@@ -1913,12 +1972,44 @@ Stand der Kodierung: 18.11.2026.</p>
       zahl[m.name] += p.n;
     });
     reihe.sort(function (a, b) { return zahl[b] - zahl[a]; });
+    // ⚠ Eine Gruppe, die es nach einem Wechsel der Einfaerbung nicht
+    // mehr gibt, darf nicht betont bleiben. Sonst steht das Bild leer
+    // und kein Knopf erklaert, warum.
+    // Hier reicht die Zuweisung: legendeStand() laeuft gleich darunter,
+    // nachdem die Knoepfe neu gebaut sind.
+    if (betont && reihe.indexOf(betont) < 0) betont = null;
     var h = [];
     reihe.forEach(function (k) {
-      h.push('<span><i class="punkt" style="background:' + ton[k]
-        + '"></i>' + k + ' (' + zahl[k] + ')</span>');
+      h.push('<button type="button" class="legknopf" data-k="'
+        + entkommen(k) + '" aria-pressed="false" title=""><i class="punkt" '
+        + 'style="background:' + ton[k] + '"></i>' + k
+        + ' (' + zahl[k] + ')</button>');
     });
     L.innerHTML = h.join('');
+    legendeStand();
+    // ⚠ Der Horcher sitzt am Behaelter, nicht an den Knoepfen. Jeder
+    // Aufruf dieser Funktion ersetzt das innerHTML, und mit ihm jeden
+    // Horcher, der an einem Knopf haengt.
+    if (!L.getAttribute('data-horcht')) {
+      L.setAttribute('data-horcht', '1');
+      L.addEventListener('click', function (ev) {
+        var b = ev.target.closest ? ev.target.closest('button.legknopf')
+                                  : null;
+        if (!b) return;
+        var k = b.getAttribute('data-k');
+        betonen((betont === k) ? null : k);
+        // Eine gewaehlte Kugel wuerde die Betonung ueberdecken. Wer die
+        // Legende drueckt, will die Gruppe sehen, nicht die alte Kugel.
+        gewaehlt = null;
+        leeren();
+        // ⚠ Hier NICHT legendeZeigen() rufen. Die Funktion ersetzt das
+        // innerHTML, und damit ist der eben gedrueckte Knopf ein anderes
+        // Element: der Tastaturfokus springt an den Anfang der Seite.
+        // Mit der Maus faellt das nicht auf, mit der Tastatur sofort.
+        // Die Knoepfe hat betonen() schon nachgezogen.
+        zeichnen();
+      });
+    }
   }
 
   // ================= Bild, Word und Excel =================
